@@ -11,20 +11,23 @@ workflows:
       - name: Récupérer les dépendances
         script: |
           carthage checkout
+          find Carthage/Checkouts -name project.pbxproj -exec sed -i '' -E 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/IPHONEOS_DEPLOYMENT_TARGET = 12.0;/g' {} +
+          echo "IPHONEOS_DEPLOYMENT_TARGET = 12.0" > /tmp/fix.xcconfig
+          export XCODE_XCCONFIG_FILE=/tmp/fix.xcconfig
           carthage build --use-xcframeworks --platform iOS || {
             tail -n 80 "${TMPDIR%/}"/carthage-xcodebuild.*.log
             exit 1
           }
       - name: Compiler sans signature
         script: |
-          xcodebuild build \
-            -project AirAP.xcodeproj \
-            -scheme AirAP \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
+          xcodebuild build \\
+            -project AirAP.xcodeproj \\
+            -scheme AirAP \\
+            -configuration Release \\
+            -sdk iphoneos \\
+            -derivedDataPath build \\
+            CODE_SIGNING_ALLOWED=NO \\
+            CODE_SIGNING_REQUIRED=NO \\
             CODE_SIGN_IDENTITY=""
       - name: Fabriquer l'IPA
         script: |
