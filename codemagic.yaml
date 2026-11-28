@@ -4,14 +4,17 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
-      xcode: latest
+      xcode: 16.2
     scripts:
       - name: Installer Carthage
         script: brew install carthage
       - name: Récupérer les dépendances
         script: |
           carthage checkout
-          carthage build --use-xcframeworks
+          carthage build --use-xcframeworks --platform iOS || {
+            tail -n 80 "${TMPDIR%/}"/carthage-xcodebuild.*.log
+            exit 1
+          }
       - name: Compiler sans signature
         script: |
           xcodebuild build \
